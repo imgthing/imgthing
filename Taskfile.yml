@@ -1,0 +1,30 @@
+version: '3'
+
+tasks:
+    docker:
+        cmds:
+            - docker compose {{.CLI_ARGS}}
+
+    dev:
+        cmds:
+            - docker compose up
+
+    composer:
+        cmds:
+            - docker compose run --rm --no-deps app composer {{.CLI_ARGS}}
+
+    sh:
+        cmds:
+            - docker compose run --rm --no-deps app sh
+
+    sf:
+        cmds:
+            - docker compose run --rm --no-deps app php bin/console {{.CLI_ARGS}}
+
+    build-dev:
+        cmds:
+            - docker compose build
+
+    build-prod:
+        cmds:
+            - docker build -f Dockerfile -t imgthing:prod --target=prod .

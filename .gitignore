@@ -1,0 +1,4 @@
+/media/
+/app/vendor/
+/app/cache/
+/app/*/workerman.log

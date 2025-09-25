@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+memcached -m 2 -I 1048576 -n 48 -f 1.1 -C -u nobody -d
+
+# first arg is `-f` or `--some-option`
+if [ "${1#-}" != "$1" ]; then
+        set -- php "$@"
+fi
+
+exec "$@"
