@@ -1,8 +1,8 @@
-ARG ALPINE=3.22
+ARG ALPINE_VERSION=3.22
 ARG PHP_VERSION=8.4.12
 ARG VIPS_VERSION=8.17.2
 
-FROM alpine:${ALPINE} AS vips
+FROM alpine:${ALPINE_VERSION} AS vips
 
 RUN apk add --no-cache \
 	build-base meson cmake \
@@ -43,11 +43,11 @@ RUN tar xf vips-${VIPS_VERSION}.tar.xz \
 	&& meson compile \
 	&& meson install
 
-FROM php:${PHP_VERSION}-cli-alpine${ALPINE} AS base
+FROM php:${PHP_VERSION}-cli-alpine${ALPINE_VERSION} AS base
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 
 ENV LD_LIBRARY_PATH=/usr/local/lib
-RUN install-php-extensions ffi pcntl sockets protobuf inotify event igbinary memcached sysvsem
+RUN install-php-extensions ffi pcntl sockets inotify event igbinary memcached sysvsem
 
 RUN apk add --no-cache memcached
 

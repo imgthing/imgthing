@@ -55,7 +55,7 @@ class Shrinker
 
         $image = Vips\Image::webpload(
             $source,
-            ['access' => Vips\Access::SEQUENTIAL, 'scale' => $scale],
+            ['access' => Vips\Access::SEQUENTIAL, 'scale' => 1 / $scale],
         );
 
         return new ImageContainer($image);
