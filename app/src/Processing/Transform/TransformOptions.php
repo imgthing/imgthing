@@ -149,6 +149,10 @@ class TransformOptions
             case 'ft':
                 $this->output->applyFormat($args);
                 break;
+            case 'no-cache':
+            case 'nc':
+                $this->output->applyNoCache($args);
+                break;
             default:
                 if (ResizingMode::tryFrom($name)) {
                     ($this->resize ??= new Resize)->applyMode([$name]);

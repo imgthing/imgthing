@@ -45,6 +45,14 @@ readonly class Controller
             );
         }
 
-        return new Response()->withFile($source);
+        $response = new Response();
+
+        if ($request->transformOptions?->output->noCache) {
+            $response->withHeader('Cache-Control', 'no-store, no-cache');
+        } else {
+            $response->withHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+
+        return $response->withFile($source);
     }
 }
