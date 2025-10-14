@@ -6,10 +6,11 @@ use App\Definition\Format;
 
 use App\Processing\Transform\Context;
 use App\Processing\Transform\PrepareInterface;
+use App\Processing\Transform\ActionInterface;
 
 use function App\option;
 
-class Output implements PrepareInterface
+class Output implements PrepareInterface, ActionInterface
 {
     protected(set) int $dpr = 1;
 
@@ -20,6 +21,20 @@ class Output implements PrepareInterface
     protected(set) array $qualitySettings = [];
 
     protected(set) bool $noCache = false;
+
+    protected(set) ?int $maxWidth = null;
+
+    protected(set) ?int $maxHeight = null;
+
+    public function applyMaxWidth(array $args): void
+    {
+        $this->maxWidth = option('max-width', $args[0] ?? null)->int(0);
+    }
+
+    public function applyMaxHeight(array $args): void
+    {
+        $this->maxHeight = option('max-height', $args[0] ?? null)->int(0);
+    }
 
     public function applyDpr(array $args): void
     {
@@ -45,7 +60,7 @@ class Output implements PrepareInterface
 
     public function applyNoCache(array $args): void
     {
-        $this->noCache = option('no-cache', $args[0] ?? null)->bool();
+        $this->noCache = option('no-cache', $args[0] ?? null, 'true')->bool();
     }
 
     public function prepare(Context $context): void
@@ -56,5 +71,23 @@ class Output implements PrepareInterface
         }
 
         $this->format ??= $context->image->hasAlpha() ? Format::PNG : Format::JPEG;
+    }
+
+    public function __invoke(Context $context): void
+    {
+        $targetFrame = $context->targetFrame;
+
+        $maxWidth = $this->maxWidth ? $this->maxWidth * $this->dpr : $targetFrame->width;
+        $maxHeight = $this->maxHeight ? $this->maxHeight * $this->dpr : $targetFrame->height;
+
+        $scale = min($maxWidth / $targetFrame->width, $maxHeight / $targetFrame->height);
+
+        if ($scale >= 1.0) {
+            return;
+        }
+
+        $image = $context->image->resize($scale);
+
+        $context->image = $image;
     }
 }

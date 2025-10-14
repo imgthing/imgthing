@@ -3,7 +3,6 @@
 namespace App\Processing\Transform;
 
 use App\Definition\ResizingMode;
-use App\Exception\Option\UnknownOptionException;
 use App\Exception\ValueException;
 use App\Processing\Transform\Option\Adjust;
 use App\Processing\Transform\Option\Background;
@@ -132,6 +131,14 @@ class TransformOptions
             case 'text-indents':
             case 'ti':
                 ($this->text ??= new Text)->applyIndents($args);
+                break;
+            case 'max-width':
+            case 'mw':
+                $this->output->applyMaxWidth($args);
+                break;
+            case 'max-height':
+            case 'mh':
+                $this->output->applyMaxHeight($args);
                 break;
             case 'quality':
             case 'q':
